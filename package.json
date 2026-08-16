@@ -1,0 +1,9 @@
+{
+  "name": "bank-performance-lab-api",
+  "version": "1.0.0",
+  "description": "API REST bancária em memória para laboratórios de testes de performance.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "dev": "node --watch server.js", "test": "node --test" },
+  "dependencies": { "bcryptjs": "^2.4.3", "express": "^4.21.2", "jsonwebtoken": "^9.0.2", "swagger-jsdoc": "^6.2.8", "swagger-ui-express": "^5.0.1" },
+  "devDependencies": { "supertest": "^7.0.0" }
+}

@@ -1,0 +1,4 @@
+const express = require('express'); const swaggerUi = require('swagger-ui-express'); const swaggerSpec = require('./swagger'); const authRoutes = require('./routes/authRoutes'); const bankRoutes = require('./routes/bankRoutes'); const { logger } = require('./middlewares/logger'); const { arrivalRate } = require('./middlewares/arrivalRate'); const { notFound, errorHandler } = require('./middlewares/errors');
+const app = express(); app.use(express.json()); app.use(logger); app.use(arrivalRate);
+app.get('/status', (req, res) => res.json({ status: 'ok', execution: 'local', timestamp: new Date().toISOString() }));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec)); app.use('/auth', authRoutes); app.use('/', bankRoutes); app.use(notFound); app.use(errorHandler); module.exports = app;

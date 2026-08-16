@@ -1,0 +1,7 @@
+const bcrypt = require('bcryptjs'); const jwt = require('jsonwebtoken'); const { db, nextId } = require('../store/database'); const { secret } = require('../middlewares/auth');
+const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email, createdAt: user.createdAt });
+const tokenFor = (user) => jwt.sign({ sub: user.id, email: user.email }, secret, { expiresIn: '8h' });
+async function register(req, res) { const { name, email, password } = req.body; if (!name || !email || !password) return res.status(400).json({ error: 'name, email and password are required' }); if (db.users.some((user) => user.email === email.toLowerCase())) return res.status(409).json({ error: 'Email already registered' }); const user = { id: nextId('users'), name, email: email.toLowerCase(), passwordHash: await bcrypt.hash(password, 10), createdAt: new Date().toISOString() }; db.users.push(user); res.status(201).json({ user: publicUser(user), token: tokenFor(user) }); }
+async function login(req, res) { const { email, password } = req.body; const user = db.users.find((item) => item.email === String(email).toLowerCase()); if (!user || !(await bcrypt.compare(password || '', user.passwordHash))) return res.status(401).json({ error: 'Invalid credentials' }); res.json({ user: publicUser(user), token: tokenFor(user) }); }
+function me(req, res) { res.json({ user: publicUser(req.user) }); }
+module.exports = { register, login, me };
